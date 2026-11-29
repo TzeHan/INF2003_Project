@@ -298,6 +298,7 @@ exports.deleteMovie = async (id) => {
     try {
         await connection.beginTransaction();
         
+        await connection.query('DELETE FROM screening WHERE product_id = ?', [id]);
         await connection.query('DELETE FROM movie_genre WHERE product_id = ?', [id]);
         await connection.query('DELETE FROM movie WHERE product_id = ?', [id]);
         await connection.query('DELETE FROM product WHERE product_id = ?', [id]);
