@@ -266,6 +266,23 @@ exports.createMovie = async (movieData) => {
             }
         }
 
+        const [statusRows] = await connection.query(
+            `SELECT status_id FROM status WHERE name = 'Available'`
+        );
+        const availableId = statusRows[0].status_id;
+
+        const [seats] = await connection.query(
+            `SELECT seat_id FROM seat ORDER BY seat_id`
+        );
+
+        for (const seat of seats) {
+            await connection.query(
+                `INSERT INTO screening (seat_id, product_id, status_id) 
+                 VALUES (?, ?, ?)`,
+                [seat.seat_id, productId, availableId]
+            );
+        }
+
         await connection.commit();
         return { success: true };
     } catch (error) {
