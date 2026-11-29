@@ -1,75 +1,96 @@
 <%- include('partials/header', {title: 'Create Movie' , pageStylesheet: '/css/admin_create_movie.css' }) %>
     <main class="movie-form-main">
         <div class="movie-form-card">
-
             <div class="movie-form-panel">
-
                 <h5>Create Movie</h5>
 
-                <form action="" method="POST" enctype="multipart/form-data">
-                    <!-- title -->
+                <form action="/admin/movie/add" method="POST" enctype="multipart/form-data">
+                    
                     <div class="form-floating mb-3">
-                        <input required type="text" class="form-control" id="title" name="title"
-                            maxlength="50" placeholder="enter movie title">
+                        <input required type="text" class="form-control" id="title" name="title" maxlength="50" placeholder="enter movie title">
                         <label for="title">Movie Title:</label>
                     </div>
 
-                    <!-- cast -->
                     <div class="form-floating mb-3">
-                        <input required type="text" class="form-control" id="cast" name="cast"
-                            placeholder="enter cast">
-                        <label for="cast">Cast:</label>
-                    </div>
-
-                    <!-- director -->
-                    <div class="form-floating mb-3">
-                        <input required type="text" class="form-control" id="director" name="director"
-                            placeholder="enter director">
-                        <label for="director">Director:</label>
-                    </div>
-
-                    <!-- genre -->
-                    <div class="form-floating mb-3">
-                        <input required type="text" class="form-control" id="genre" name="genre"
-                            placeholder="enter genre">
-                        <label for="genre">Genre:</label>
-                    </div>
-
-                    <!-- duration -->
-                    <div class="form-floating mb-3">
-                        <input required type="number" class="form-control" id="duration" name="duration"
-                            min="1" placeholder="enter duration">
+                        <input required type="number" class="form-control" id="duration" name="duration" min="1" placeholder="enter duration">
                         <label for="duration">Duration (minutes):</label>
                     </div>
 
-                    <!-- release date -->
                     <div class="form-floating mb-3">
-                        <input required type="date" class="form-control" id="release_date" name="release_date"
-                            placeholder="enter release date">
+                        <input required type="date" class="form-control" id="release_date" name="date" placeholder="enter release date">
                         <label for="release_date">Release Date:</label>
                     </div>
 
-                    <!-- language -->
+                    <input type="hidden" name="time" value="12:00">
+
                     <div class="form-floating mb-3">
-                        <input required type="text" class="form-control" id="language" name="language"
-                            placeholder="enter language">
-                        <label for="language">Language:</label>
+                        <input required type="number" class="form-control" id="price" name="price" min="1" placeholder="enter price">
+                        <label for="price">Ticket Price ($):</label>
                     </div>
 
-                    <!-- synopsis -->
                     <div class="form-floating mb-3">
-                        <textarea required class="form-control movie-synopsis" id="synopsis" name="synopsis"
-                            maxlength="200" placeholder="enter synopsis"></textarea>
+                        <select required class="form-select" id="hall_id" name="hall_id">
+                            <option value="">Select Hall</option>
+                            <% halls.forEach(hall => { %>
+                                <option value="<%= hall.hall_id %>">Hall <%= hall.hall_num %></option>
+                            <% }) %>
+                        </select>
+                        <label for="hall_id">Hall:</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <select required class="form-select" id="tier_id" name="tier_id">
+                            <option value="">Select Tier</option>
+                            <% tiers.forEach(tier => { %>
+                                <option value="<%= tier.tier_id %>"><%= tier.name %></option>
+                            <% }) %>
+                        </select>
+                        <label for="tier_id">Tier:</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <select required class="form-select" id="language_id" name="language_id">
+                            <option value="">Select Language</option>
+                            <option value="1">English</option>
+                            <option value="2">Tamil</option>
+                            <option value="3">Malay</option>
+                            <option value="4">Mandarin</option>
+                        </select>
+                        <label for="language_id">Language:</label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Genre(s):</label>
+                        <div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="genres" value="1" id="genre1">
+                                <label class="form-check-label" for="genre1">Action</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="genres" value="2" id="genre2">
+                                <label class="form-check-label" for="genre2">Comedy</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="genres" value="3" id="genre3">
+                                <label class="form-check-label" for="genre3">Drama</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="genres" value="4" id="genre4">
+                                <label class="form-check-label" for="genre4">Thriller</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <textarea required class="form-control movie-synopsis" id="synopsis" name="description" maxlength="200" placeholder="enter synopsis"></textarea>
                         <label for="synopsis">Synopsis:</label>
                     </div>
 
-                    <!-- image upload -->
                     <div class="mb-3 movie-image-upload">
                         <label for="image" class="form-label">Movie Poster:</label>
                         <input required type="file" class="form-control" id="image" name="image" accept="image/*">
                     </div>
 
-                    <!-- submit -->
                     <button type="submit" class="btn btn-primary w-100">Create Movie</button>
                 </form>
 
@@ -77,4 +98,4 @@
             </div>
         </div>
     </main>
-    <%- include('partials/footer') %>
+<%- include('partials/footer') %>

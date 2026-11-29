@@ -110,28 +110,27 @@ exports.getMovieDetail = async(req,res) =>{
         if (!req.session.user || req.session.user.type_id != 2) {
             return res.send('access denied.'); 
         }
-    const movie = await movieQuery.findById(req.params.id);
-    const languages = await movieQuery.findAllLanguages();
-    // const hall = await movieQuery.findAllHall();
-    // const tier = await movieQuery.findAllTier();
-    res.render('admin_edit_movie', { movie:movie, languages:languages});
+        const movie = await movieQuery.findById(req.params.id);
+        const languages = await movieQuery.findAllLanguages();
+        const halls = await movieQuery.findAllHall();
+        const tiers = await movieQuery.findAllTier();
+        res.render('admin_edit_movie', { movie:movie, languages:languages, halls:halls, tiers:tiers });
     }
     catch(err){
-            console.error(err);
-            res.status(500).render('error',{error:'Error'})
-        }
+        console.error(err);
+        res.status(500).render('error',{error:'Error'})
+    }
 };
 
 exports.updateMovie = async (req, res) => {
     try {
-        const {id, title, language, hall_id, tier_id, duration, date, time, price, description} = req.body;
+        const {id, title, language_id, hall_id, tier_id, duration, date, time, price, description} = req.body;
 
-        const existingMovie = await movieQuery.findMovieById(id);
+        const existingMovie = await movieQuery.findById(id);
         let imageName = existingMovie.img;
 
         if (req.file) {
             imageName = req.file.filename + path.extname(req.file.originalname);
-            
             const oldPath = req.file.path;
             const newPath = req.file.path + path.extname(req.file.originalname);
             fs.renameSync(oldPath, newPath);
@@ -140,7 +139,7 @@ exports.updateMovie = async (req, res) => {
         const updatedMovie = {
             product_id: id,
             title,
-            language,
+            language_id,
             hall_id,
             tier_id,
             duration,
@@ -148,15 +147,64 @@ exports.updateMovie = async (req, res) => {
             time,
             price,
             description,
-            image: imageName
+            img: imageName
         };
 
-        console.log(updatedMovie);
-
-        await movieQuery.updateMovie(updatedMovie);
-        
+        await movieQuery.update(updatedMovie);
         res.redirect('/');
-        
+    } catch (err) {
+        console.error(err);
+        res.status(500).render('error', { error: 'Error' });
+    }
+};
+
+exports.getCreateMoviePage = async (req, res) => {
+    try {
+        if (!req.session.user || req.session.user.type_id != 2) {
+            return res.send('access denied.'); 
+        }
+        const tiers = await movieQuery.findAllTier();
+        const halls = await movieQuery.findAllHall();
+        res.render('admin_create_movie', { tiers: tiers, halls: halls });
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Error loading form");
+    }
+};
+
+exports.createMovie = async (req, res) => {
+    try {
+        const { title, duration, date, price, hall_id, tier_id, language_id, genres, description } = req.body;
+        const imgName = req.file ? req.file.filename : null;
+
+        await movieQuery.createMovie({
+            title,
+            duration: duration + ' mins',
+            date,
+            price: Number(price),
+            hall_id: Number(hall_id),
+            tier_id: Number(tier_id),
+            language_id: Number(language_id),
+            description,
+            img: imgName,
+            time: '12:00',
+            genres: genres ? (Array.isArray(genres) ? genres.map(Number) : [Number(genres)]) : []
+        });
+
+        res.redirect('/');
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Error creating movie");
+    }
+};
+
+exports.deleteMovie = async (req, res) => {
+    try {
+        if (!req.session.user || req.session.user.type_id != 2) {
+            return res.send('access denied.'); 
+        }
+        await movieQuery.deleteMovie(req.params.id);
+        res.redirect('/'); 
     } catch (err) {
         console.error(err);
         res.status(500).render('error', { error: 'Error' });

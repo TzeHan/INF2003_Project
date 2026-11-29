@@ -230,3 +230,67 @@ exports.purchaseTix = async(tix) => {
         connection.release();
     }
 };
+
+exports.getAllTiers = async () => {
+    const [tiers] = await pool.query(`SELECT * FROM tier`);
+    return tiers;
+};
+
+exports.createMovie = async (movieData) => {
+    const connection = await pool.getConnection();
+    try {
+        await connection.beginTransaction();
+
+        const [productResult] = await connection.query(
+            `INSERT INTO Product (name) VALUES (?)`,
+            [movieData.title]
+        );
+        const productId = productResult.insertId;
+
+        await connection.query(
+            `INSERT INTO movie (product_id, title, description, duration, date, language_id, img, time, price, hall_id, tier_id) 
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+                productId, movieData.title, movieData.description, movieData.duration, 
+                movieData.date, movieData.language_id, movieData.img, movieData.time, 
+                movieData.price, movieData.hall_id, movieData.tier_id
+            ]
+        );
+
+        if (movieData.genres && movieData.genres.length > 0) {
+            for (const genreId of movieData.genres) {
+                await connection.query(
+                    `INSERT INTO movie_genre (genre_id, product_id) VALUES (?, ?)`,
+                    [genreId, productId]
+                );
+            }
+        }
+
+        await connection.commit();
+        return { success: true };
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+    } finally {
+        connection.release();
+    }
+};
+
+exports.deleteMovie = async (id) => {
+    const connection = await pool.getConnection();
+    try {
+        await connection.beginTransaction();
+        
+        await connection.query('DELETE FROM movie_genre WHERE product_id = ?', [id]);
+        await connection.query('DELETE FROM movie WHERE product_id = ?', [id]);
+        await connection.query('DELETE FROM product WHERE product_id = ?', [id]);
+
+        await connection.commit();
+        return { success: true };
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+    } finally {
+        connection.release();
+    }
+};
